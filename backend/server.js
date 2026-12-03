@@ -1,5 +1,6 @@
 const express = require("express");
 const cors = require("cors");
+const conexion = require("./config/db");
 const app = express();
 
 app.use(cors());
