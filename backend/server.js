@@ -15,6 +15,21 @@ app.get("/api/apartamentos", (req, res) =>{
     );
 });
 
+app.post("/api/apartamentos", (req, res) =>{
+    const { Numero, Torre, Estado } = req.body;
+    conexion.query("INSERT INTO apartamentos (Numero, Torre, Estado) VALUES (?, ?, ?)",
+        [NUmero, Torre, Estado], 
+        (error, resultado) =>{
+            if (error) {
+                return res.status(500).json({
+                    error: error.message
+                });
+            }
+            res.json({mensaje:"Apartamento creado correctamente"});
+        }
+    );
+});
+
 app.get("/", (req, res) => {
     res.json({mensaje:"Backend de colibri funcionando correctamente"});
 });
