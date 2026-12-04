@@ -5,6 +5,16 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.get("/api/apartamentos", (req, res) =>{
+    conexion.query("SELECT * FROM apartamentos", (error, resultados) =>{
+        if (error) {
+            return res.status(500).json({error: error.message});
+            }
+            res.json(resultados);
+        }
+    );
+});
+
 app.get("/", (req, res) => {
     res.json({mensaje:"Backend de colibri funcionando correctamente"});
 });
