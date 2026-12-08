@@ -67,6 +67,25 @@ app.delete("/api/apartamentos/:id", (req, res) => {
         } );
 });
 
+app.put("/api/apartamentos/:id", (req, res) => {
+    const id = req.params.id;
+    const { Numero, Torre, Estado } = req.body;
+
+    conexion.query (`UPDATE apartamentos
+        SET Numero = ?, Torre = ?, Estado = ? WHERE ID = ?`,
+        [Numero, Torre, Estado, id], 
+        (error, resultado) => {
+            if (error) {
+                return res.status(500).json({
+                    error: error.message
+                });
+            }
+
+            res.json({mensaje: "Apartamento actualizado correctamente"});
+        }
+    );
+});
+
 
 // RUTA PRINCIPAL
 app.get("/", (req, res) => {
