@@ -53,6 +53,20 @@ app.post("/api/apartamentos", (req, res) => {
 
 });
 
+app.delete("/api/apartamentos/:id", (req, res) => {
+    const id = req.params.id;
+
+    conexion.query("DELETE FROM apartamentos WHERE ID = ?", 
+        [id], (error, resultado) => {
+            if (error) { 
+                return res.status(500).json ({
+                    error: error.message
+                });
+            }
+            res.json({mensaje: "Aparatamento eliminado correctamente"});
+        } );
+});
+
 
 // RUTA PRINCIPAL
 app.get("/", (req, res) => {

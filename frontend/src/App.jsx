@@ -57,6 +57,29 @@ function App() {
     }
   };
 
+  
+        const eliminarApartamento = async (id) => {
+
+  try {
+
+    await axios.delete(
+      `http://localhost:3000/api/apartamentos/${id}`
+    );
+
+    await cargarApartamentos();
+
+    alert("Apartamento eliminado correctamente");
+
+  } catch (error) {
+
+    console.error(error);
+
+    alert("Error al eliminar apartamento");
+
+  }
+
+};
+
   return (
     <div style={{ padding: "20px" }}>
 
@@ -111,6 +134,7 @@ function App() {
             <th>Número</th>
             <th>Torre</th>
             <th>Estado</th>
+            <th>Acciones</th>
           </tr>
         </thead>
 
@@ -122,6 +146,9 @@ function App() {
               <td>{apartamento.Numero}</td>
               <td>{apartamento.Torre}</td>
               <td>{apartamento.Estado}</td>
+              <td>
+                <button onClick={() => eliminarApartamento(apartamento.ID)}>Eliminar</button>
+              </td>
             </tr>
           ))}
 
