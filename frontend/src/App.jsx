@@ -8,6 +8,7 @@ function App() {
   const [numero, setNumero] = useState("");
   const [torre, setTorre] = useState("");
   const [estado, setEstado] = useState("Ocupado");
+  const [idEditar, setIdEditar] = useState(null);
 
   const cargarApartamentos = async () => {
     try {
@@ -80,12 +81,42 @@ function App() {
 
 };
 
+const editarApartamento = (apartamento) => {
+  setIdEditar(apartamento.ID);
+  setNumero(apartamento.Numero);
+  setTorre(apartamento.Torre);
+  setEstado(apartamento.Estado);
+};
+
+const actualizarApartamento = async (e) => {
+  e.preventDefault();
+  try{
+    await axios.put(`http://localhost:3000/api/apartamentos/${idEditar}`,
+      {
+        Numero: numero,
+        Torre: torre,
+        Estado: estado
+      }
+    );
+    setIdEditar(null);
+    setNumero("");
+    setTorre("");
+    setEstado("");
+    await cargarApartamentos();
+    alert("Apartamento actualizado correctamente");
+  }
+  catch (error) {
+    console.error(error);
+    alert("Error al actualizar apartamento");
+  }
+};
+
   return (
     <div style={{ padding: "20px" }}>
 
       <h1>Apartamentos Colibrí</h1>
 
-      <form onSubmit={guardarApartamento}>
+    <form onSubmit={idEditar? actualizarApartamento: guardarApartamento}>
 
         <input
           type="text"
@@ -116,7 +147,7 @@ function App() {
         {" "}
 
         <button type="submit">
-          Guardar
+          {idEditar ? "Actualizar" : "Guardar"}
         </button>
 
       </form>
@@ -147,6 +178,8 @@ function App() {
               <td>{apartamento.Torre}</td>
               <td>{apartamento.Estado}</td>
               <td>
+                <button onClick={() => editarApartamento(apartamento)}>Editar</button>
+                {""}
                 <button onClick={() => eliminarApartamento(apartamento.ID)}>Eliminar</button>
               </td>
             </tr>
