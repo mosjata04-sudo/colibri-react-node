@@ -86,6 +86,45 @@ app.put("/api/apartamentos/:id", (req, res) => {
     );
 });
 
+app.get("/api/residentes", (req, res) => {
+    conexion.query("SELECT * FROM residentes", (error, resultados) =>{
+        if (error){
+            return res.status(500).json({
+                error: error.message
+            });
+        }
+        res.json(resultados);
+    }
+);
+});
+
+app.post("/api/residentes", (req, res) => {
+    const {
+        Nombre,
+        Email,
+        Telefono,
+        Apartamento_ID } = req.body;
+
+        conexion.query(
+            `INSERT INTO residentes (Nombre, Email, T    elefono, Apartamento_ID) VALUES (?, ?, ?, ?)`,
+            [Nombre,
+                Email,
+                Telefono,
+                Apartamento_ID
+            ],
+            (error, resultado) => {
+                if (error) {
+                    return res.status(500).json({
+                        error: error.message
+                });
+            }
+            res.json({
+                mensaje:"Residente creado correctamente"
+            });
+        }
+        );
+});
+
 
 // RUTA PRINCIPAL
 app.get("/", (req, res) => {
