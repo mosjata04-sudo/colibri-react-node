@@ -105,8 +105,14 @@ app.post("/api/residentes", (req, res) => {
         Telefono,
         Apartamento_ID } = req.body;
 
+        if (!Nombre || !Apartamento_ID) {
+        return res.status(400).json({
+            error: "Nombre y apartamento son obligatorios"
+        });
+    }
+
         conexion.query(
-            `INSERT INTO residentes (Nombre, Email, T    elefono, Apartamento_ID) VALUES (?, ?, ?, ?)`,
+            "INSERT INTO residentes (Nombre, Email, Telefono, Apartamento_ID) VALUES (?, ?, ?, ?)",
             [Nombre,
                 Email,
                 Telefono,
@@ -114,6 +120,8 @@ app.post("/api/residentes", (req, res) => {
             ],
             (error, resultado) => {
                 if (error) {
+                    console.error("Error SQL al guardar residente:", error);
+
                     return res.status(500).json({
                         error: error.message
                 });

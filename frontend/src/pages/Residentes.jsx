@@ -3,6 +3,12 @@ import axios from "axios";
 
 function Residentes() {
     const [residentes, setResidentes] = useState([]);
+    const [nombre, setNombre] = useState("");
+    const [email, setEmail] = useState("");
+    const [telefono, setTelefono] = useState("");
+    const [apartamento, setApartamento] = useState("");
+
+    //LISTAR RESIDENTES
     const cargarResidentes = async () =>{
         try {
             const respuesta = await axios.get(
@@ -10,15 +16,69 @@ function Residentes() {
             );
             setResidentes(respuesta.data);
         } catch (error) {
-            console.error (error);
+            console.error ("Error al cargar residentes:", error);
         }
     };
     useEffect(() => {
         cargarResidentes();
     }, []);
+
+    //GUARDAR RESIDENTES
+    const guardarResidente = async (e) => {
+        e.preventDefault();
+        try {
+            await axios.post("http://localhost:3000/api/residentes", 
+                { Nombre: nombre,
+                  Email: email,
+                  Telefono: telefono,
+                  Apartamento_ID: Number(apartamento)
+        }
+    );
+
+    alert("Residente registrado correctamente");
+    setNombre("");
+    setEmail("");
+    setTelefono("");
+    setApartamento("");
+
+    await cargarResidentes();
+        } catch (error) {
+            console.error(error);
+
+            alert(error.responde?.data?.error || "Error al guardar residente");
+        }
+    };
+
     return(
-        <div>
-            <h1>Residentes</h1>
+        <div style ={{ padding: "20px" }}>
+            <h1>Administracion de Residentes</h1>
+            <h2>Registrar residentes</h2>
+            <form onSubmit= {guardarResidente}>
+                <input type="text"
+                placeholder="Nombre" value={nombre} onChange={(e) =>
+                    setNombre(e.target.value)} required/>
+                    {""}
+
+                    <input type="email"
+                    placeholder="Correo electronico" value={email} onChange={(e) => 
+                    setEmail(e.target.value)}required/>
+                    {""}
+
+                    <input type="text"
+                    placeholder="Telefono" value={telefono} onChange={(e) =>
+                        setTelefono(e.target.value)}required/>
+                        {""}
+
+                        <input type="number"
+                        placeholder="IDApartamento" value={apartamento} onChange={(e) => 
+                            setApartamento(e.target.value)} min="1" required/>
+                            {""}
+
+                            <button type="submit">Guardar residente</button>
+            </form>
+            <br />
+            <h2>Listado de residentes</h2>
+                            
             <table
             border="1"
             cellPadding="10"
