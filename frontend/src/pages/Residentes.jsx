@@ -49,6 +49,21 @@ function Residentes() {
         }
     };
 
+    const eliminarResidente = async (id) =>{
+        const confirmar = window.confirm("¿Esta seguro que desea eliminar este residente?");
+        if (!confirmar) { return;
+        }
+        try {
+            await axios.delete("http://localhost:3000/api/residentes/" + id);
+            alert("Residente eliminado correctamente");
+            await cargarResidentes();
+        }
+        catch (error) {
+            console.error(error);
+            alert(error.response?.data?.error || "Error al eliminar residente");
+        }
+    };
+
     return(
         <div style ={{ padding: "20px" }}>
             <h1>Administracion de Residentes</h1>
@@ -90,6 +105,7 @@ function Residentes() {
                         <th>Email</th>
                         <th>Telefono</th>
                         <th>Apartamento</th>
+                        <th>Acciones</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -100,6 +116,10 @@ function Residentes() {
                             <td>{residente.Email}</td>
                             <td>{residente.Telefono}</td>
                             <td>{residente.Apartamento}</td>
+                            <td>
+                                <button type="button"
+                                onClick={() => eliminarResidente(residente.ID)}>Eliminar</button>
+                            </td>
                         </tr>
                     ))}
                 </tbody>

@@ -133,6 +133,33 @@ app.post("/api/residentes", (req, res) => {
         );
 });
 
+//ELIMINAR RESIDENTE
+app.delete("/api/residentes/:id", (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json({
+            error: "ID del residente no es valido"
+        });
+    } 
+
+    conexion.query("DELETE FROM residentes WHERE ID = ?", [id], (error, resultado) => {
+        if (error) {
+            console.error("Error al eliminar residente", error);
+            return res.status(500).json ({
+                error: "No se pudo eliminar el residente"
+            });
+        }
+
+        if (resultado.affectedRows === 0) {
+            return res.status(404).json ({
+                error:"Residente no encontrado"
+            });
+        }
+
+        res.json ({mensaje: "Residente eliminado correctamente"})
+    })
+})
+
 
 // RUTA PRINCIPAL
 app.get("/", (req, res) => {
