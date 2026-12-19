@@ -160,6 +160,57 @@ app.delete("/api/residentes/:id", (req, res) => {
     })
 })
 
+//ACTUALIZAR RESIDENTE
+app.put("/api/residentes/:id", (req, res) => {
+    const id = Number(req.params.id);
+    const {
+        Nombre,
+        Email,
+        Telefono,
+        Apartamento_ID
+    } = req.body;
+
+    //Validar el ID
+    if (!Number.isInteger(id) || id <= 0) {
+        return res.status(400).json ({error: "ID del residente no es valido"
+        });
+    }
+
+        //VAlidar los datos
+        if ( !Nombre?.trim() ||
+             !Email?.trim() ||
+             !Telefono.trim() ||
+             !Number.isInteger(Number(Apartamento_ID)) ||
+             Number(Apartamento_ID) <= 0) {
+
+                return res.status(400).json({
+                    error:"Introduce datos validos en todos los campos"
+                });
+             }
+
+             conexion.query("UPDATE residentes SET Nombre = ?, Email = ?, Telefono = ?, Apartamento_ID = ? WHERE ID = ?",
+                [Nombre, Email, Telefono, Number(Apartamento_ID), id],
+                (error, resultado) => {
+                    if (error) {
+                        console.error("Error al actualizar residente:", error);
+                        return res.status(500).json({
+                            error:"No se puede actualizar el residente"
+                        });
+                    }
+
+                    if (resultado.affectedRows === 0) {
+                        return res.status(404).json ({
+                            error:"Residente no encontrado"
+                        });
+                    }
+
+                    res.json({
+                        mensaje:"Residente actualizado correctamente"
+                    });
+                }
+             );  
+});
+
 
 // RUTA PRINCIPAL
 app.get("/", (req, res) => {

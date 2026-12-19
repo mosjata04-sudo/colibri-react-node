@@ -7,6 +7,7 @@ function Residentes() {
     const [email, setEmail] = useState("");
     const [telefono, setTelefono] = useState("");
     const [apartamento, setApartamento] = useState("");
+    const [idEditar, setEditar] = useState(null);
 
     //LISTAR RESIDENTES
     const cargarResidentes = async () =>{
@@ -64,11 +65,46 @@ function Residentes() {
         }
     };
 
+    const editarResidente = (residente) => {
+        setEditar(residente.ID);
+        setNombre(residente.Nombre);
+        setEmail(residente.Email);
+        setTelefono(residente.Telefono);
+        setApartamento(residente.Apartamento_ID);
+    };
+
+    const actualizarResidente = async (e) => { 
+        e.preventDefault();
+        try {
+            await axios.put("http://localhost:3000/api/residentes/" + idEditar, {
+                Nombre: nombre,
+                Email: email,
+                Telefono: telefono,
+                Apartamento_ID: Number(apartamento)
+            });
+
+            alert("Residente actualizado correctamente");
+            setEditar(null);
+            setNombre("");
+            setEmail("");
+            setTelefono("");
+            setApartamento("");
+
+            await cargarResidentes();
+        } 
+        catch (error) {
+            console.error("ERROR COMPLETO:", error);
+            console.log("ESTADO HTTP:", error.response?.status);
+            console.log("RESPUESTA:", error.response?.data);
+            alert( error.response?.data?.error || error.message || "Error al actualizar residente" );
+        }
+    };
+
     return(
         <div style ={{ padding: "20px" }}>
             <h1>Administracion de Residentes</h1>
             <h2>Registrar residentes</h2>
-            <form onSubmit= {guardarResidente}>
+            <form onSubmit= {idEditar !== null? actualizarResidente:guardarResidente}>
                 <input type="text"
                 placeholder="Nombre" value={nombre} onChange={(e) =>
                     setNombre(e.target.value)} required/>
@@ -89,7 +125,7 @@ function Residentes() {
                             setApartamento(e.target.value)} min="1" required/>
                             {""}
 
-                            <button type="submit">Guardar residente</button>
+                            <button type="submit">{idEditar !== null? "Actualizar residente" : "Guardar residente"}</button>
             </form>
             <br />
             <h2>Listado de residentes</h2>
@@ -118,7 +154,10 @@ function Residentes() {
                             <td>{residente.Apartamento}</td>
                             <td>
                                 <button type="button"
-                                onClick={() => eliminarResidente(residente.ID)}>Eliminar</button>
+                                onClick={() => editarResidente(residente)}>Editar</button>
+                                {""}
+                                <button type="button"
+                                onClick={() => eliminarResidente(resdente.ID)}>Eliminar</button>
                             </td>
                         </tr>
                     ))}
